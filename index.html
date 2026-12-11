@@ -313,7 +313,7 @@
       <p>Please complete it without interruptions and without using notes.</p>
 
       <form id="participantForm" novalidate>
-        <label for="participantInput">Name or Participant Number (1–10)</label>
+        <label for="participantInput">Your Name</label>
         <input
           id="participantInput"
           name="participant"
@@ -323,7 +323,7 @@
           required
           aria-describedby="participantHelp participantError"
         >
-        <p class="field-help" id="participantHelp">Odd numbers are assigned to Rehearsal; even numbers to No Rehearsal. Names are assigned randomly.</p>
+        <p class="field-help" id="participantHelp">Your group is assigned randomly: Rehearsal or No Rehearsal.</p>
         <p class="error" id="participantError" role="alert"></p>
         <button type="submit" id="assignButton">Continue</button>
       </form>
@@ -541,26 +541,15 @@
       participantError.textContent = "";
 
       if (!participant) {
-        participantError.textContent = "Please enter your name or a participant number from 1 to 10.";
+        participantError.textContent = "Please enter your name.";
         participantInput.focus();
         return;
       }
 
-      let group;
-      if (/^\d+$/.test(participant)) {
-        const participantNumber = Number(participant);
-        if (participantNumber < 1 || participantNumber > 10) {
-          participantError.textContent = "Participant numbers must be whole numbers from 1 to 10.";
-          participantInput.focus();
-          return;
-        }
-        group = participantNumber % 2 === 1 ? "A" : "B";
-      } else {
-        // Names receive an unbiased 50/50 random assignment.
-        const randomValue = new Uint32Array(1);
-        window.crypto.getRandomValues(randomValue);
-        group = randomValue[0] % 2 === 0 ? "A" : "B";
-      }
+      // Every name receives an unbiased 50/50 random assignment.
+      const randomValue = new Uint32Array(1);
+      window.crypto.getRandomValues(randomValue);
+      const group = randomValue[0] % 2 === 0 ? "A" : "B";
 
       state.participant = participant;
       state.group = group;
