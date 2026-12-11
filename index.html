@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="A timed psychology experiment comparing handwriting and typing in memory recall.">
-  <title>Handwriting vs. Typing in Memory Recall</title>
+  <meta name="description" content="A timed psychology experiment comparing rehearsal and no-rehearsal memory recall.">
+  <title>Rehearsal vs. No Rehearsal in Memory Recall</title>
   <style>
     :root {
       color-scheme: light;
@@ -226,12 +226,6 @@
       -webkit-user-select: none;
     }
 
-    .paper-reminder {
-      color: var(--warning);
-      font-size: 1.2rem;
-      font-weight: bold;
-    }
-
     .score {
       margin: 20px 0;
       font-size: 1.35rem;
@@ -314,9 +308,9 @@
     <!-- Screen 1: Welcome and group assignment -->
     <section class="screen" id="welcomeScreen" aria-labelledby="welcomeTitle">
       <p class="step">Screen 1 of 5</p>
-      <h1 id="welcomeTitle" tabindex="-1">Handwriting vs. Typing in Memory Recall</h1>
+      <h1 id="welcomeTitle" tabindex="-1">Rehearsal vs. No Rehearsal in Memory Recall</h1>
       <p>Welcome to this short psychology memory experiment. It has three timed tasks and takes about three minutes.</p>
-      <p>Please complete it without interruptions and without using notes, except for the paper used by the handwriting group.</p>
+      <p>Please complete it without interruptions and without using notes.</p>
 
       <form id="participantForm" novalidate>
         <label for="participantInput">Name or Participant Number (1–10)</label>
@@ -329,7 +323,7 @@
           required
           aria-describedby="participantHelp participantError"
         >
-        <p class="field-help" id="participantHelp">Odd numbers are assigned to Typing; even numbers to Handwriting. Names are assigned randomly.</p>
+        <p class="field-help" id="participantHelp">Odd numbers are assigned to Rehearsal; even numbers to No Rehearsal. Names are assigned randomly.</p>
         <p class="error" id="participantError" role="alert"></p>
         <button type="submit" id="assignButton">Continue</button>
       </form>
@@ -338,8 +332,8 @@
         <h2 id="assignmentTitle">Your assignment</h2>
         <p id="assignmentText" class="important"></p>
         <div class="instructions">
-          <p id="typingAssignment" hidden>You will type the words into a box on the next screen to help remember them.</p>
-          <p id="handwritingAssignment" hidden>Please grab a pen and a blank sheet of paper now. Keep them ready before clicking “Start.”</p>
+          <p id="rehearsalAssignment" hidden>After memorization, you will get 20 seconds to rehearse the words in any way you want.</p>
+          <p id="noRehearsalAssignment" hidden>After memorization, you will do a number task for 20 seconds to prevent rehearsal.</p>
           <p class="important">Do not begin until you are ready. The next screen starts a 60-second timer immediately.</p>
         </div>
         <button type="button" id="startButton">Start</button>
@@ -357,42 +351,42 @@
 
       <div class="word-grid" id="wordGrid" aria-label="Twenty words to memorize"></div>
 
-      <div id="typingStudy" hidden>
-        <label for="studyInput">Type the words to help remember them</label>
+      </section>
+
+    <!-- Screen 3: Rehearsal or no-rehearsal task -->
+    <section class="screen" id="distractorScreen" aria-labelledby="distractorTitle" hidden>
+      <p class="step">Screen 3 of 5 · Middle Phase</p>
+      <h2 id="distractorTitle" tabindex="-1">Middle Task</h2>
+
+      <div class="timer" id="distractorTimerBox" role="timer" aria-live="off">
+        Time remaining: <span id="distractorTimer">0:20</span>
+      </div>
+
+      <div id="rehearsalPanel" hidden>
+        <div class="instructions">
+          <p class="important">Rehearse the words now.</p>
+          <p>You have 20 seconds. You may rehearse in any way you want: silently, in your head, or aloud.</p>
+          <p>The screen will advance automatically when time runs out.</p>
+        </div>
+      </div>
+
+      <div id="noRehearsalPanel" hidden>
+        <div class="instructions">
+          <p class="important">Do not rehearse the words.</p>
+          <p>Type this number sequence repeatedly in the box below for 20 seconds:</p>
+          <p class="sequence">1 2 3 4 5 6 7 8 9 10 11 12 13 14 15</p>
+          <p>When you reach 15, start again at 1. Keep typing until the screen changes automatically.</p>
+        </div>
+        <label for="distractorInput">Type the repeating number sequence here</label>
         <textarea
-          id="studyInput"
-          rows="4"
+          id="distractorInput"
+          rows="6"
           autocomplete="off"
           autocapitalize="off"
           spellcheck="false"
-          placeholder="Type the words here…"
+          placeholder="1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 1 2 3…"
         ></textarea>
       </div>
-      <p class="instructions important" id="handwritingStudy" hidden>Write these words down on your paper now.</p>
-    </section>
-
-    <!-- Screen 3: Distractor -->
-    <section class="screen" id="distractorScreen" aria-labelledby="distractorTitle" hidden>
-      <p class="step">Screen 3 of 5 · Distractor Task</p>
-      <h2 id="distractorTitle" tabindex="-1">Number Sequence Task</h2>
-      <p class="paper-reminder" id="paperReminder" hidden>Turn your paper over now!</p>
-      <div class="instructions">
-        <p>Type this number sequence repeatedly in the box below for the full 30 seconds:</p>
-        <p class="sequence">1 2 3 4 5 6 7 8 9 10 11 12 13 14 15</p>
-        <p>When you reach 15, start again at 1. Keep typing until the screen changes. Do not rehearse the words.</p>
-      </div>
-      <div class="timer" id="distractorTimerBox" role="timer" aria-live="off">
-        Time remaining: <span id="distractorTimer">0:30</span>
-      </div>
-      <label for="distractorInput">Type the repeating number sequence here</label>
-      <textarea
-        id="distractorInput"
-        rows="6"
-        autocomplete="off"
-        autocapitalize="off"
-        spellcheck="false"
-        placeholder="1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 1 2 3…"
-      ></textarea>
     </section>
 
     <!-- Screen 4: Recall -->
@@ -400,7 +394,7 @@
       <p class="step">Screen 4 of 5 · Memory Recall</p>
       <h2 id="recallTitle" tabindex="-1">Type the words you remember</h2>
       <p>Type as many of the 20 words as you can remember. You may enter them in any order, separated by spaces, commas, or new lines.</p>
-      <p class="important">Do not turn your paper over or look at any notes.</p>
+      <p class="important">Do not use notes during recall.</p>
       <div class="timer" id="recallTimerBox" role="timer" aria-live="off">
         Time remaining: <span id="recallTimer">1:00</span>
       </div>
@@ -471,10 +465,12 @@
     const participantError = document.getElementById("participantError");
     const assignmentPanel = document.getElementById("assignmentPanel");
     const assignmentText = document.getElementById("assignmentText");
-    const typingAssignment = document.getElementById("typingAssignment");
-    const handwritingAssignment = document.getElementById("handwritingAssignment");
+    const rehearsalAssignment = document.getElementById("rehearsalAssignment");
+    const noRehearsalAssignment = document.getElementById("noRehearsalAssignment");
     const startButton = document.getElementById("startButton");
-    const studyInput = document.getElementById("studyInput");
+    const distractorTitle = document.getElementById("distractorTitle");
+    const rehearsalPanel = document.getElementById("rehearsalPanel");
+    const noRehearsalPanel = document.getElementById("noRehearsalPanel");
     const distractorInput = document.getElementById("distractorInput");
     const recallInput = document.getElementById("recallInput");
     const submissionStatus = document.getElementById("submissionStatus");
@@ -568,36 +564,29 @@
 
       state.participant = participant;
       state.group = group;
-      state.groupName = group === "A" ? "Group A (Typing)" : "Group B (Handwriting)";
+      state.groupName = group === "A" ? "Group A (Rehearsal)" : "Group B (No Rehearsal)";
 
       participantForm.hidden = true;
       assignmentPanel.hidden = false;
       assignmentText.textContent = `${participant}, you are in ${state.groupName}.`;
-      typingAssignment.hidden = group !== "A";
-      handwritingAssignment.hidden = group !== "B";
+      rehearsalAssignment.hidden = group !== "A";
+      noRehearsalAssignment.hidden = group !== "B";
       document.getElementById("assignmentTitle").focus?.();
       startButton.focus();
     });
 
     startButton.addEventListener("click", () => {
       startButton.disabled = true;
-      const isTyping = state.group === "A";
-
-      studyInput.value = "";
-      studyInput.disabled = false;
       distractorInput.value = "";
       distractorInput.disabled = false;
       recallInput.value = "";
       recallInput.disabled = false;
 
-      document.getElementById("typingStudy").hidden = !isTyping;
-      document.getElementById("handwritingStudy").hidden = isTyping;
-      document.getElementById("paperReminder").hidden = isTyping;
+      const isRehearsal = state.group === "A";
+      rehearsalPanel.hidden = !isRehearsal;
+      noRehearsalPanel.hidden = isRehearsal;
 
       showScreen(document.getElementById("studyScreen"));
-      if (isTyping) {
-        focusField(studyInput);
-      }
       startTimer(
         60,
         document.getElementById("studyTimer"),
@@ -607,16 +596,18 @@
     });
 
     function finishStudy() {
-      // The memorization response is intentionally cleared before the distractor.
-      studyInput.disabled = true;
-      studyInput.value = "";
       distractorInput.value = "";
       distractorInput.disabled = false;
 
+      const isRehearsal = state.group === "A";
+      distractorTitle.textContent = isRehearsal ? "Rehearsal Task" : "Number Sequence Task";
+
       showScreen(document.getElementById("distractorScreen"));
-      focusField(distractorInput);
+      if (!isRehearsal) {
+        focusField(distractorInput);
+      }
       startTimer(
-        30,
+        20,
         document.getElementById("distractorTimer"),
         document.getElementById("distractorTimerBox"),
         finishDistractor
@@ -683,7 +674,7 @@
 
       const payload = {
         access_key: WEB3FORMS_ACCESS_KEY,
-        subject: "Handwriting vs. Typing Memory Experiment Results",
+        subject: "Rehearsal vs. No Rehearsal Memory Experiment Results",
         participant: results.participant,
         group: results.group,
         recalledWords: results.recalledWords.join(", "),

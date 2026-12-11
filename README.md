@@ -1,6 +1,6 @@
-# Handwriting vs. Typing in Memory Recall
+# Rehearsal vs. No Rehearsal in Memory Recall
 
-A single-page, timed psychology memory experiment. Participants see 20 words for 60 seconds, complete a 30-second distractor task, then type as many words as they can recall for 60 seconds. Results are scored automatically and sent to Web3Forms.
+A single-page, timed psychology memory experiment. Participants see 20 words for 60 seconds. Group A then gets 20 seconds to rehearse the words in any way they choose. Group B instead completes a number task for 20 seconds to prevent rehearsal. Both groups then type as many remembered words as possible for 60 seconds. Results are scored automatically and sent to Web3Forms.
 
 ## Run locally
 Open `index.html` in a browser.
