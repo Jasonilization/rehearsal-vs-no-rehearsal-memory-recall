@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A timed psychology experiment comparing handwriting and typing in memory recall.">
+  <title>Handwriting vs. Typing in Memory Recall</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --background: #f4f6f8;
+      --surface: #ffffff;
+      --text: #1f2933;
+      --muted: #5b6670;
+      --border: #cbd2d9;
+      --primary: #174a7e;
+      --primary-dark: #10395f;
+      --warning: #9b1c1c;
+      --success: #176b3a;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--background);
+      color: var(--text);
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.5;
+    }
+
+    main {
+      width: min(900px, calc(100% - 32px));
+      margin: 32px auto;
+    }
+
+    .screen {
+      padding: clamp(22px, 5vw, 44px);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    h1,
+    h2 {
+      margin-top: 0;
+      color: var(--primary-dark);
+      line-height: 1.2;
+    }
+
+    h1 {
+      font-size: clamp(1.65rem, 5vw, 2.25rem);
+    }
+
+    h2 {
+      font-size: clamp(1.4rem, 4vw, 1.8rem);
+    }
+
+    h1:focus,
+    h2:focus {
+      outline: none;
+    }
+
+    p {
+      margin: 12px 0;
+    }
+
+    .step {
+      margin-bottom: 20px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .instructions {
+      margin: 20px 0;
+      padding: 16px;
+      background: #f4f7fa;
+      border-left: 4px solid var(--primary);
+    }
+
+    .important {
+      font-weight: bold;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 7px;
+      font-weight: bold;
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #87939e;
+      border-radius: 4px;
+      background: #ffffff;
+      color: var(--text);
+      font: inherit;
+    }
+
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    input:focus,
+    textarea:focus,
+    button:focus {
+      outline: 3px solid #8bb8e2;
+      outline-offset: 2px;
+    }
+
+    textarea:disabled {
+      background: #edf0f2;
+    }
+
+    .field-help {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .error {
+      min-height: 24px;
+      margin: 8px 0;
+      color: var(--warning);
+      font-weight: bold;
+    }
+
+    button {
+      min-height: 46px;
+      padding: 11px 20px;
+      border: 1px solid var(--primary);
+      border-radius: 4px;
+      background: var(--primary);
+      color: #ffffff;
+      font: inherit;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: var(--primary-dark);
+    }
+
+    button:disabled {
+      cursor: wait;
+      opacity: 0.65;
+    }
+
+    .secondary-button {
+      border-color: #66737e;
+      background: #ffffff;
+      color: var(--text);
+    }
+
+    .secondary-button:hover {
+      background: #edf0f2;
+    }
+
+    .assignment {
+      margin-top: 24px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+    }
+
+    .timer {
+      margin: 18px 0;
+      padding: 12px 16px;
+      border: 2px solid var(--primary);
+      border-radius: 4px;
+      color: var(--primary-dark);
+      font-size: clamp(1.2rem, 4vw, 1.55rem);
+      font-weight: bold;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timer.urgent {
+      border-color: var(--warning);
+      color: var(--warning);
+    }
+
+    .word-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 9px;
+      margin: 22px 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .word {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 64px;
+      padding: 10px 4px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: #fafbfc;
+      font-size: clamp(0.72rem, 2.6vw, 1.08rem);
+      font-weight: bold;
+      text-align: center;
+    }
+
+    .sequence {
+      padding: 12px;
+      border: 1px solid var(--border);
+      background: #fafbfc;
+      font-family: "Courier New", Courier, monospace;
+      font-weight: bold;
+      overflow-wrap: anywhere;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .paper-reminder {
+      color: var(--warning);
+      font-size: 1.2rem;
+      font-weight: bold;
+    }
+
+    .score {
+      margin: 20px 0;
+      font-size: 1.35rem;
+      font-weight: bold;
+    }
+
+    .submission-status {
+      min-height: 48px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      background: #fafbfc;
+    }
+
+    .submission-status.success {
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .submission-status.error {
+      border-color: var(--warning);
+      color: var(--warning);
+    }
+
+    pre {
+      max-height: 260px;
+      margin: 20px 0;
+      padding: 14px;
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: #f7f8f9;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 0.9rem;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .small {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    noscript {
+      display: block;
+      margin-bottom: 16px;
+      padding: 16px;
+      border: 2px solid var(--warning);
+      background: #ffffff;
+      color: var(--warning);
+      font-weight: bold;
+    }
+
+    @media (max-width: 520px) {
+      main {
+        width: min(100% - 20px, 900px);
+        margin: 10px auto;
+      }
+
+      .screen {
+        padding: 20px 14px;
+      }
+
+      .word-grid {
+        gap: 5px;
+      }
+
+      .word {
+        min-height: 52px;
+        padding: 7px 2px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <noscript>This experiment requires JavaScript. Please enable JavaScript and reload the page.</noscript>
+
+    <!-- Screen 1: Welcome and group assignment -->
+    <section class="screen" id="welcomeScreen" aria-labelledby="welcomeTitle">
+      <p class="step">Screen 1 of 5</p>
+      <h1 id="welcomeTitle" tabindex="-1">Handwriting vs. Typing in Memory Recall</h1>
+      <p>Welcome to this short psychology memory experiment. It has three timed tasks and takes about three minutes.</p>
+      <p>Please complete it without interruptions and without using notes, except for the paper used by the handwriting group.</p>
+
+      <form id="participantForm" novalidate>
+        <label for="participantInput">Name or Participant Number (1–10)</label>
+        <input
+          id="participantInput"
+          name="participant"
+          type="text"
+          maxlength="50"
+          autocomplete="off"
+          required
+          aria-describedby="participantHelp participantError"
+        >
+        <p class="field-help" id="participantHelp">Odd numbers are assigned to Typing; even numbers to Handwriting. Names are assigned randomly.</p>
+        <p class="error" id="participantError" role="alert"></p>
+        <button type="submit" id="assignButton">Continue</button>
+      </form>
+
+      <div class="assignment" id="assignmentPanel" hidden>
+        <h2 id="assignmentTitle">Your assignment</h2>
+        <p id="assignmentText" class="important"></p>
+        <div class="instructions">
+          <p id="typingAssignment" hidden>You will type the words into a box on the next screen to help remember them.</p>
+          <p id="handwritingAssignment" hidden>Please grab a pen and a blank sheet of paper now. Keep them ready before clicking “Start.”</p>
+          <p class="important">Do not begin until you are ready. The next screen starts a 60-second timer immediately.</p>
+        </div>
+        <button type="button" id="startButton">Start</button>
+      </div>
+    </section>
+
+    <!-- Screen 2: Memorization -->
+    <section class="screen" id="studyScreen" aria-labelledby="studyTitle" hidden>
+      <p class="step">Screen 2 of 5 · Memorization</p>
+      <h2 id="studyTitle" tabindex="-1">Memorize these 20 words</h2>
+      <p>Study as many words as you can. This screen will advance automatically when time runs out.</p>
+      <div class="timer" id="studyTimerBox" role="timer" aria-live="off">
+        Time remaining: <span id="studyTimer">1:00</span>
+      </div>
+
+      <div class="word-grid" id="wordGrid" aria-label="Twenty words to memorize"></div>
+
+      <div id="typingStudy" hidden>
+        <label for="studyInput">Type the words to help remember them</label>
+        <textarea
+          id="studyInput"
+          rows="4"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          placeholder="Type the words here…"
+        ></textarea>
+      </div>
+      <p class="instructions important" id="handwritingStudy" hidden>Write these words down on your paper now.</p>
+    </section>
+
+    <!-- Screen 3: Distractor -->
+    <section class="screen" id="distractorScreen" aria-labelledby="distractorTitle" hidden>
+      <p class="step">Screen 3 of 5 · Distractor Task</p>
+      <h2 id="distractorTitle" tabindex="-1">Number Sequence Task</h2>
+      <p class="paper-reminder" id="paperReminder" hidden>Turn your paper over now!</p>
+      <div class="instructions">
+        <p>Type this number sequence repeatedly in the box below for the full 30 seconds:</p>
+        <p class="sequence">1 2 3 4 5 6 7 8 9 10 11 12 13 14 15</p>
+        <p>When you reach 15, start again at 1. Keep typing until the screen changes. Do not rehearse the words.</p>
+      </div>
+      <div class="timer" id="distractorTimerBox" role="timer" aria-live="off">
+        Time remaining: <span id="distractorTimer">0:30</span>
+      </div>
+      <label for="distractorInput">Type the repeating number sequence here</label>
+      <textarea
+        id="distractorInput"
+        rows="6"
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+        placeholder="1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 1 2 3…"
+      ></textarea>
+    </section>
+
+    <!-- Screen 4: Recall -->
+    <section class="screen" id="recallScreen" aria-labelledby="recallTitle" hidden>
+      <p class="step">Screen 4 of 5 · Memory Recall</p>
+      <h2 id="recallTitle" tabindex="-1">Type the words you remember</h2>
+      <p>Type as many of the 20 words as you can remember. You may enter them in any order, separated by spaces, commas, or new lines.</p>
+      <p class="important">Do not turn your paper over or look at any notes.</p>
+      <div class="timer" id="recallTimerBox" role="timer" aria-live="off">
+        Time remaining: <span id="recallTimer">1:00</span>
+      </div>
+      <label for="recallInput">Your recalled words</label>
+      <textarea
+        id="recallInput"
+        rows="9"
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+        placeholder="Type every word you can remember…"
+      ></textarea>
+    </section>
+
+    <!-- Screen 5: Score, submission, and backup -->
+    <section class="screen" id="thankYouScreen" aria-labelledby="thankYouTitle" hidden>
+      <p class="step">Screen 5 of 5 · Complete</p>
+      <h2 id="thankYouTitle" tabindex="-1">Thank You</h2>
+      <p>Your responses have been recorded and scored automatically.</p>
+      <p class="score" id="scoreDisplay"></p>
+      <p id="submissionStatus" class="submission-status" role="status">Preparing your results…</p>
+
+      <h3>Backup results</h3>
+      <p class="small">If automatic submission does not complete, use this button and send the copied results to the researcher.</p>
+      <pre id="resultsDisplay" aria-label="Experiment results"></pre>
+      <button type="button" class="secondary-button" id="copyButton">Copy Results</button>
+      <p class="small" id="copyStatus" role="status"></p>
+    </section>
+  </main>
+
+  <script>
+    "use strict";
+
+    /*
+     * EMAIL SETUP:
+     * 1. Create a free access key at https://web3forms.com/ using your email address.
+     * 2. Replace YOUR_WEB3FORMS_ACCESS_KEY below with that key.
+     * No server is needed; GitHub Pages can send the results directly to Web3Forms.
+     */
+    const WEB3FORMS_ACCESS_KEY = "a7a6ca1c-cde6-4115-9942-459b7876a558";
+    const WEB3FORMS_ENDPOINT = "https://api.web3forms.com/submit";
+
+    const WORDS = [
+      "Apple", "Cloud", "Bridge", "Planet", "Chair",
+      "Spoon", "Pencil", "Silver", "River", "Brick",
+      "Garden", "Window", "Clock", "Train", "Jacket",
+      "Blanket", "Tiger", "Lemon", "Bottle", "Candle"
+    ];
+
+    const state = {
+      participant: "",
+      group: "",
+      groupName: "",
+      timerId: null,
+      resultsText: ""
+    };
+
+    const screens = [
+      document.getElementById("welcomeScreen"),
+      document.getElementById("studyScreen"),
+      document.getElementById("distractorScreen"),
+      document.getElementById("recallScreen"),
+      document.getElementById("thankYouScreen")
+    ];
+
+    const participantForm = document.getElementById("participantForm");
+    const participantInput = document.getElementById("participantInput");
+    const participantError = document.getElementById("participantError");
+    const assignmentPanel = document.getElementById("assignmentPanel");
+    const assignmentText = document.getElementById("assignmentText");
+    const typingAssignment = document.getElementById("typingAssignment");
+    const handwritingAssignment = document.getElementById("handwritingAssignment");
+    const startButton = document.getElementById("startButton");
+    const studyInput = document.getElementById("studyInput");
+    const distractorInput = document.getElementById("distractorInput");
+    const recallInput = document.getElementById("recallInput");
+    const submissionStatus = document.getElementById("submissionStatus");
+    const resultsDisplay = document.getElementById("resultsDisplay");
+    const copyButton = document.getElementById("copyButton");
+    const copyStatus = document.getElementById("copyStatus");
+
+    // Build the fixed 4-row by 5-column word grid.
+    const wordGrid = document.getElementById("wordGrid");
+    WORDS.forEach((word) => {
+      const cell = document.createElement("div");
+      cell.className = "word";
+      cell.textContent = word;
+      wordGrid.appendChild(cell);
+    });
+
+    function showScreen(screen) {
+      screens.forEach((item) => {
+        item.hidden = item !== screen;
+      });
+      window.scrollTo(0, 0);
+      const heading = screen.querySelector("h1, h2");
+      if (heading) {
+        heading.focus({ preventScroll: true });
+      }
+    }
+
+    function formatTime(totalSeconds) {
+      const minutes = Math.floor(totalSeconds / 60);
+      const seconds = totalSeconds % 60;
+      return `${minutes}:${String(seconds).padStart(2, "0")}`;
+    }
+
+    function startTimer(durationSeconds, timerSpan, timerBox, onComplete) {
+      if (state.timerId !== null) {
+        clearInterval(state.timerId);
+      }
+
+      const endTime = Date.now() + durationSeconds * 1000;
+      let completed = false;
+
+      function tick() {
+        const millisecondsLeft = endTime - Date.now();
+        const secondsLeft = Math.max(0, Math.ceil(millisecondsLeft / 1000));
+        timerSpan.textContent = formatTime(secondsLeft);
+        timerBox.classList.toggle("urgent", secondsLeft <= 10);
+
+        if (millisecondsLeft <= 0 && !completed) {
+          completed = true;
+          clearInterval(state.timerId);
+          state.timerId = null;
+          timerSpan.textContent = "0:00";
+          onComplete();
+        }
+      }
+
+      tick();
+      state.timerId = window.setInterval(tick, 200);
+    }
+
+    function focusField(field) {
+      window.requestAnimationFrame(() => field.focus());
+    }
+
+    participantForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const participant = participantInput.value.trim();
+      participantError.textContent = "";
+
+      if (!participant) {
+        participantError.textContent = "Please enter your name or a participant number from 1 to 10.";
+        participantInput.focus();
+        return;
+      }
+
+      let group;
+      if (/^\d+$/.test(participant)) {
+        const participantNumber = Number(participant);
+        if (participantNumber < 1 || participantNumber > 10) {
+          participantError.textContent = "Participant numbers must be whole numbers from 1 to 10.";
+          participantInput.focus();
+          return;
+        }
+        group = participantNumber % 2 === 1 ? "A" : "B";
+      } else {
+        // Names receive an unbiased 50/50 random assignment.
+        const randomValue = new Uint32Array(1);
+        window.crypto.getRandomValues(randomValue);
+        group = randomValue[0] % 2 === 0 ? "A" : "B";
+      }
+
+      state.participant = participant;
+      state.group = group;
+      state.groupName = group === "A" ? "Group A (Typing)" : "Group B (Handwriting)";
+
+      participantForm.hidden = true;
+      assignmentPanel.hidden = false;
+      assignmentText.textContent = `${participant}, you are in ${state.groupName}.`;
+      typingAssignment.hidden = group !== "A";
+      handwritingAssignment.hidden = group !== "B";
+      document.getElementById("assignmentTitle").focus?.();
+      startButton.focus();
+    });
+
+    startButton.addEventListener("click", () => {
+      startButton.disabled = true;
+      const isTyping = state.group === "A";
+
+      studyInput.value = "";
+      studyInput.disabled = false;
+      distractorInput.value = "";
+      distractorInput.disabled = false;
+      recallInput.value = "";
+      recallInput.disabled = false;
+
+      document.getElementById("typingStudy").hidden = !isTyping;
+      document.getElementById("handwritingStudy").hidden = isTyping;
+      document.getElementById("paperReminder").hidden = isTyping;
+
+      showScreen(document.getElementById("studyScreen"));
+      if (isTyping) {
+        focusField(studyInput);
+      }
+      startTimer(
+        60,
+        document.getElementById("studyTimer"),
+        document.getElementById("studyTimerBox"),
+        finishStudy
+      );
+    });
+
+    function finishStudy() {
+      // The memorization response is intentionally cleared before the distractor.
+      studyInput.disabled = true;
+      studyInput.value = "";
+      distractorInput.value = "";
+      distractorInput.disabled = false;
+
+      showScreen(document.getElementById("distractorScreen"));
+      focusField(distractorInput);
+      startTimer(
+        30,
+        document.getElementById("distractorTimer"),
+        document.getElementById("distractorTimerBox"),
+        finishDistractor
+      );
+    }
+
+    function finishDistractor() {
+      distractorInput.disabled = true;
+      recallInput.value = "";
+      recallInput.disabled = false;
+
+      showScreen(document.getElementById("recallScreen"));
+      focusField(recallInput);
+      startTimer(
+        60,
+        document.getElementById("recallTimer"),
+        document.getElementById("recallTimerBox"),
+        finishRecall
+      );
+    }
+
+    function scoreRecall(response) {
+      const wordsByLowercase = new Map(WORDS.map((word) => [word.toLowerCase(), word]));
+      const tokens = response.toLowerCase().match(/[a-z]+/g) || [];
+      const uniqueTokens = [...new Set(tokens)];
+      const recalledWords = uniqueTokens
+        .filter((token) => wordsByLowercase.has(token))
+        .map((token) => wordsByLowercase.get(token));
+
+      return {
+        recalledWords,
+        score: recalledWords.length
+      };
+    }
+
+    function finishRecall() {
+      recallInput.disabled = true;
+      const scored = scoreRecall(recallInput.value);
+      const results = {
+        participant: state.participant,
+        group: state.groupName,
+        recalledWords: scored.recalledWords,
+        scoreOutOf20: scored.score
+      };
+
+      state.resultsText = JSON.stringify(results, null, 2);
+      document.getElementById("scoreDisplay").textContent = `Your score: ${scored.score} out of 20`;
+      resultsDisplay.textContent = state.resultsText;
+      copyStatus.textContent = "";
+      copyButton.textContent = "Copy Results";
+      submissionStatus.className = "submission-status";
+      submissionStatus.textContent = "Submitting results…";
+
+      showScreen(document.getElementById("thankYouScreen"));
+      submitResults(results);
+    }
+
+    async function submitResults(results) {
+      if (!WEB3FORMS_ACCESS_KEY || WEB3FORMS_ACCESS_KEY === "YOUR_WEB3FORMS_ACCESS_KEY") {
+        submissionStatus.className = "submission-status error";
+        submissionStatus.textContent = "Automatic email submission is not configured yet. Please use “Copy Results” below and send the backup to the researcher.";
+        return;
+      }
+
+      const payload = {
+        access_key: WEB3FORMS_ACCESS_KEY,
+        subject: "Handwriting vs. Typing Memory Experiment Results",
+        participant: results.participant,
+        group: results.group,
+        recalledWords: results.recalledWords.join(", "),
+        scoreOutOf20: results.scoreOutOf20
+      };
+
+      try {
+        const response = await fetch(WEB3FORMS_ENDPOINT, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          },
+          body: JSON.stringify(payload),
+          keepalive: true
+        });
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok || data.success === false) {
+          throw new Error(data.message || `Submission failed (${response.status})`);
+        }
+
+        submissionStatus.className = "submission-status success";
+        submissionStatus.textContent = "Your results were submitted successfully. Thank you for participating!";
+      } catch (error) {
+        submissionStatus.className = "submission-status error";
+        submissionStatus.textContent = "Your results could not be submitted automatically. Please use “Copy Results” below and send the backup to the researcher.";
+      }
+    }
+
+    function fallbackCopy(text) {
+      const temporaryField = document.createElement("textarea");
+      temporaryField.value = text;
+      temporaryField.setAttribute("readonly", "");
+      temporaryField.style.position = "fixed";
+      temporaryField.style.left = "-9999px";
+      temporaryField.style.userSelect = "text";
+      document.body.appendChild(temporaryField);
+      temporaryField.select();
+      const copied = document.execCommand("copy");
+      temporaryField.remove();
+      if (!copied) {
+        throw new Error("Copy command was not available");
+      }
+    }
+
+    copyButton.addEventListener("click", async () => {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(state.resultsText);
+        } else {
+          fallbackCopy(state.resultsText);
+        }
+        copyStatus.textContent = "Results copied to the clipboard.";
+        copyButton.textContent = "Copied!";
+      } catch (error) {
+        copyStatus.textContent = "Copy was blocked by your browser. Please select the results above and copy them manually.";
+      }
+    });
+
+    // Copying, cutting, and pasting are disabled during the tasks. Copying is
+    // allowed on the final screen so participants can use the backup results.
+    ["copy", "cut", "paste"].forEach((eventName) => {
+      document.addEventListener(eventName, (event) => {
+        const onFinalScreen = !document.getElementById("thankYouScreen").hidden;
+        if (eventName === "copy" && onFinalScreen) return;
+        event.preventDefault();
+      });
+    });
+    document.addEventListener("contextmenu", (event) => event.preventDefault());
+
+    participantInput.focus();
+  </script>
+</body>
+</html>
