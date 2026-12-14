@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <meta name="description" content="Synthetic demo results visualization for a memory experiment. Not real participant data.">
+  <title>Demo Results — Synthetic Data Only</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --background: #f4f6f8;
+      --surface: #ffffff;
+      --text: #1f2933;
+      --muted: #5b6670;
+      --border: #cbd2d9;
+      --warning-bg: #fff5f5;
+      --warning-border: #9b1c1c;
+      --group-a: #174a7e;
+      --group-b: #9b1c1c;
+      --grid: #dde3e8;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--background);
+      color: var(--text);
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.5;
+    }
+
+    main {
+      width: min(900px, calc(100% - 32px));
+      margin: 32px auto;
+    }
+
+    .screen {
+      padding: clamp(22px, 5vw, 42px);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    h1, h2 { color: #10395f; line-height: 1.2; margin-top: 0; }
+    h1 { font-size: clamp(1.5rem, 4vw, 2rem); }
+    h2 { font-size: 1.25rem; margin-top: 28px; }
+
+    p { margin: 12px 0; }
+
+    .warning {
+      padding: 14px 16px;
+      margin: 20px 0;
+      border: 2px solid var(--warning-border);
+      border-radius: 4px;
+      background: var(--warning-bg);
+      color: var(--warning-border);
+      font-weight: bold;
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      margin: 22px 0 8px;
+    }
+
+    .card {
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: #fafbfc;
+    }
+
+    .card-title {
+      font-size: .85rem;
+      color: var(--muted);
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+    }
+
+    .card-value {
+      margin-top: 8px;
+      font-size: 1.75rem;
+      font-weight: bold;
+      color: #174a7e;
+    }
+
+    .card-note {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      margin: 16px 0 6px;
+      font-size: .92rem;
+      font-weight: bold;
+    }
+
+    .swatch {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      margin-right: 6px;
+      border-radius: 50%;
+      vertical-align: -1px;
+    }
+
+    .swatch.a { background: var(--group-a); }
+    .swatch.b { background: var(--group-b); }
+
+    .chart-wrapper {
+      overflow-x: auto;
+      padding: 8px 0 4px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+    }
+
+    svg {
+      display: block;
+      min-width: 620px;
+      width: 100%;
+      height: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: .95rem;
+    }
+
+    th, td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    th {
+      background: #f4f7fa;
+      color: #174a7e;
+    }
+
+    .small { color: var(--muted); font-size: .9rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="screen">
+      <h1>Demo Results: Rehearsal vs. No Rehearsal</h1>
+      <p>This page shows a simple memory-score graph using fabricated demonstration data.</p>
+
+      <div class="warning">
+        Synthetic demo data only — 14 fake participants. These are not real experiment results and should not be reported or published as findings.
+      </div>
+
+      <div class="summary" id="summary"></div>
+
+      <h2>Individual scores</h2>
+      <div class="legend">
+        <span><span class="swatch a"></span>Group A: Rehearsal</span>
+        <span><span class="swatch b"></span>Group B: No Rehearsal</span>
+      </div>
+
+      <div class="chart-wrapper">
+        <svg id="chart" viewBox="0 0 640 360" role="img" aria-label="Dot plot of 14 synthetic participant scores, 7 per group"></svg>
+      </div>
+      <p class="small">Horizontal lines show each group mean. No statistical inference is performed on this synthetic dataset.</p>
+
+      <h2>Synthetic data table</h2>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Participant</th>
+            <th scope="col">Group</th>
+            <th scope="col">Score /20</th>
+          </tr>
+        </thead>
+        <tbody id="dataRows"></tbody>
+      </table>
+
+      <h2>Code source</h2>
+      <p class="small">The values are hard-coded as demo data at the top of this page’s JavaScript. They are intentionally fabricated.</p>
+    </section>
+  </main>
+
+  <script>
+    "use strict";
+
+    // Fabricated demo data only. 7 Group A, 7 Group B.
+    const DEMO_RESULTS = [
+      { participant: "Demo Participant 01", group: "Group A (Rehearsal)", score: 16 },
+      { participant: "Demo Participant 02", group: "Group A (Rehearsal)", score: 18 },
+      { participant: "Demo Participant 03", group: "Group A (Rehearsal)", score: 15 },
+      { participant: "Demo Participant 04", group: "Group A (Rehearsal)", score: 17 },
+      { participant: "Demo Participant 05", group: "Group A (Rehearsal)", score: 14 },
+      { participant: "Demo Participant 06", group: "Group A (Rehearsal)", score: 18 },
+      { participant: "Demo Participant 07", group: "Group A (Rehearsal)", score: 17 },
+      { participant: "Demo Participant 08", group: "Group B (No Rehearsal)", score: 10 },
+      { participant: "Demo Participant 09", group: "Group B (No Rehearsal)", score: 8 },
+      { participant: "Demo Participant 10", group: "Group B (No Rehearsal)", score: 9 },
+      { participant: "Demo Participant 11", group: "Group B (No Rehearsal)", score: 7 },
+      { participant: "Demo Participant 12", group: "Group B (No Rehearsal)", score: 11 },
+      { participant: "Demo Participant 13", group: "Group B (No Rehearsal)", score: 9 },
+      { participant: "Demo Participant 14", group: "Group B (No Rehearsal)", score: 10 }
+    ];
+
+    const rehearsalScores = DEMO_RESULTS
+      .filter((row) => row.group.startsWith("Group A"))
+      .map((row) => row.score);
+
+    const noRehearsalScores = DEMO_RESULTS
+      .filter((row) => row.group.startsWith("Group B"))
+      .map((row) => row.score);
+
+    function mean(values) {
+      return values.reduce((total, value) => total + value, 0) / values.length;
+    }
+
+    function standardDeviation(values) {
+      const average = mean(values);
+      const squaredDifferences = values.map((value) => (value - average) ** 2);
+      const variance = squaredDifferences.reduce((total, value) => total + value, 0) / values.length;
+      return Math.sqrt(variance);
+    }
+
+    function formatDecimal(value) {
+      return value.toFixed(1);
+    }
+
+    const rehearsalMean = mean(rehearsalScores);
+    const noRehearsalMean = mean(noRehearsalScores);
+    const meanDifference = rehearsalMean - noRehearsalMean;
+
+    document.getElementById("summary").innerHTML = `
+      <div class="card">
+        <div class="card-title">Rehearsal mean</div>
+        <div class="card-value">${formatDecimal(rehearsalMean)}</div>
+        <div class="card-note">n=${rehearsalScores.length}; SD=${formatDecimal(standardDeviation(rehearsalScores))}</div>
+      </div>
+      <div class="card">
+        <div class="card-title">No-rehearsal mean</div>
+        <div class="card-value">${formatDecimal(noRehearsalMean)}</div>
+        <div class="card-note">n=${noRehearsalScores.length}; SD=${formatDecimal(standardDeviation(noRehearsalScores))}</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Mean difference</div>
+        <div class="card-value">+${formatDecimal(meanDifference)}</div>
+        <div class="card-note">Rehearsal minus no-rehearsal</div>
+      </div>
+    `;
+
+    const dataRows = document.getElementById("dataRows");
+    DEMO_RESULTS.forEach((row) => {
+      const tableRow = document.createElement("tr");
+      const participantCell = document.createElement("td");
+      const groupCell = document.createElement("td");
+      const scoreCell = document.createElement("td");
+
+      participantCell.textContent = row.participant;
+      groupCell.textContent = row.group;
+      scoreCell.textContent = row.score.toFixed(0);
+
+      tableRow.append(participantCell, groupCell, scoreCell);
+      dataRows.appendChild(tableRow);
+    });
+
+    const svg = document.getElementById("chart");
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    const chartWidth = 640;
+    const chartHeight = 360;
+    const margin = { top: 28, right: 30, bottom: 52, left: 48 };
+    const maxScore = 20;
+    const plotHeight = chartHeight - margin.top - margin.bottom;
+
+    function svgElement(tag, attributes, text) {
+      const element = document.createElementNS(SVG_NS, tag);
+      Object.entries(attributes).forEach(([name, value]) => {
+        element.setAttribute(name, String(value));
+      });
+      if (text !== undefined) {
+        element.textContent = text;
+      }
+      return element;
+    }
+
+    function scoreToY(score) {
+      return margin.top + ((maxScore - score) / maxScore) * plotHeight;
+    }
+
+    [0, 5, 10, 15, 20].forEach((tick) => {
+      const y = scoreToY(tick);
+      svg.append(
+        svgElement("line", {
+          x1: margin.left,
+          x2: chartWidth - margin.right,
+          y1: y,
+          y2: y,
+          stroke: "#dde3e8",
+          "stroke-width": 1
+        })
+      );
+      svg.append(
+        svgElement("text", {
+          x: margin.left - 12,
+          y: y + 5,
+          "text-anchor": "end",
+          "font-size": 12,
+          fill: "#5b6670"
+        }, String(tick))
+      );
+    });
+
+    function drawGroup(scores, centerX, color, label) {
+      const spread = 26;
+      scores.forEach((score, index) => {
+        const x = centerX + (index - (scores.length - 1) / 2) * spread;
+        const y = scoreToY(score);
+        svg.append(
+          svgElement("circle", {
+            cx: x,
+            cy: y,
+            r: 7,
+            fill: color,
+            stroke: "#ffffff",
+            "stroke-width": 2
+          })
+        );
+      });
+
+      const average = mean(scores);
+      const halfWidth = ((scores.length - 1) / 2) * spread + 14;
+      const meanY = scoreToY(average);
+
+      svg.append(
+        svgElement("line", {
+          x1: centerX - halfWidth,
+          x2: centerX + halfWidth,
+          y1: meanY,
+          y2: meanY,
+          stroke: color,
+          "stroke-width": 3
+        })
+      );
+
+      svg.append(
+        svgElement("text", {
+          x: centerX,
+          y: meanY - 14,
+          "text-anchor": "middle",
+          "font-size": 12,
+          "font-weight": "bold",
+          fill: color
+        }, `Mean ${formatDecimal(average)}`)
+      );
+
+      svg.append(
+        svgElement("text", {
+          x: centerX,
+          y: chartHeight - 18,
+          "text-anchor": "middle",
+          "font-size": 13,
+          "font-weight": "bold",
+          fill: "#1f2933"
+        }, label)
+      );
+    }
+
+    drawGroup(rehearsalScores, 190, "#174a7e", "Rehearsal");
+    drawGroup(noRehearsalScores, 450, "#9b1c1c", "No Rehearsal");
+
+    svg.append(
+      svgElement("text", {
+        x: chartWidth / 2,
+        y: 18,
+        "text-anchor": "middle",
+        "font-size": 13,
+        "font-weight": "bold",
+        fill: "#1f2933"
+      }, "Words recalled out of 20 — synthetic demo data")
+    );
+  </script>
+</body>
+</html>

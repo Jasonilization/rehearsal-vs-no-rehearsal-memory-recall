@@ -14,3 +14,6 @@ Open `index.html` in a browser.
 
 ## Results
 Completed results are emailed to the Web3Forms inbox associated with the access key in `index.html` and can be exported as CSV from the Web3Forms dashboard.
+
+## Demo results visualization
+`demo-results.html` shows a simple chart using **fabricated synthetic data** for 14 demo participants: 7 rehearsal and 7 no-rehearsal. It is for interface/testing purposes only and must not be reported as real experiment results.
